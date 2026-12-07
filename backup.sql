@@ -1,4 +1,11 @@
 --
+-- Schema only (P251, 8 December 2026). The data of this dump was removed: it held people's
+-- phone numbers, e-mail addresses and password hashes, which do not belong in Git.
+-- Its tables, columns, types and constraints are unchanged, so the code's notes that read
+-- "the live schema (backup.sql)" still hold. Earlier commits still have the data: rewrite
+-- the history (git filter-repo) or treat it as exposed.
+--
+--
 -- PostgreSQL database dump
 --
 
@@ -1746,379 +1753,234 @@ ALTER TABLE ONLY public.wallets ALTER COLUMN id SET DEFAULT nextval('public.wall
 -- Data for Name: agent_float_accounts; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.agent_float_accounts (id, agent_id, ledger_account_id, float_limit, created_at) FROM stdin;
-1	1	101	5000.00	2026-02-12 18:51:51.401804
-\.
 
 
 --
 -- Data for Name: agent_float_movements; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.agent_float_movements (id, agent_id, amount, direction, method, created_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: agents; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.agents (id, business_name, phone_number, kyc_status, status, created_at) FROM stdin;
-1	SmartShop	+26771234567	pending	active	2026-02-12 18:44:11.107007
-\.
 
 
 --
 -- Data for Name: airtime_purchases; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.airtime_purchases (id, user_id, phone_number, amount, network, status, reference, created_at, completed_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: aml_flags; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.aml_flags (id, user_id, transaction_ref, risk_level, reason, reported, created_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: api_endpoints; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.api_endpoints (id, name, endpoint, method, description, is_active, created_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: api_keys; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.api_keys (id, client_name, api_key, permissions, status, created_at, last_used_at) FROM stdin;
-1	Test User 1 API	a78469d4-849d-4a12-b0bf-2656d46c71e8	full	active	2025-12-12 13:08:01.095656	\N
-2	Test User 2 API	91e99b4f-74a7-4e9d-9c86-e938ca35e2fc	full	active	2025-12-12 13:08:01.095656	\N
-\.
 
 
 --
 -- Data for Name: audit_logs; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.audit_logs (id, actor_type, actor_id, action, entity, record_id, old_data, new_data, created_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: bundles; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.bundles (id, name, data_mb, price, validity_days) FROM stdin;
-\.
 
 
 --
 -- Data for Name: calls; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.calls (id, user_id, target_number, duration, cost, created_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: cazacom_middleman; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.cazacom_middleman (id, phone_number, api_key, created_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: cross_wallet_transfers; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.cross_wallet_transfers (id, user_id, source_wallet, destination_wallet, amount, fee, reference, status, created_at, completed_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: data_subscriptions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.data_subscriptions (id, user_id, bundle_name, activated_at, expires_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: instant_money; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.instant_money (id, sender_id, sender_phone, recipient_phone, amount, token, status, created_at, redeemed_at, trust_account_id) FROM stdin;
-\.
 
 
 --
 -- Data for Name: instant_money_transactions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.instant_money_transactions (id, sender_id, recipient_phone, voucher_code, pin_code, amount, status, channel, created_at, redeemed_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: instant_sms_inbox; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.instant_sms_inbox (id, provider, from_phone, to_phone, message, received_at, parsed_at, parse_result, processed, raw_payload) FROM stdin;
-\.
 
 
 --
 -- Data for Name: instant_sms_outbox; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.instant_sms_outbox (id, provider, to_phone, from_phone, message, status, attempts, last_attempt_at, created_at, last_error, related_transfer_id) FROM stdin;
-\.
 
 
 --
 -- Data for Name: instant_transfers; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.instant_transfers (id, external_id, token, source_bank_code, payer_phone, payee_phone, amount, fee, commission, currency, status, created_at, processed_at, raw_payload, processed_by, reversal_of, notes) FROM stdin;
-\.
 
 
 --
 -- Data for Name: ledger_accounts; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.ledger_accounts (id, account_code, account_name, account_type, owner_type, owner_id, currency, created_at) FROM stdin;
-1	MM-3	Mobile Money Account of Test User 1	LIABILITY	USER	3	BWP	2026-02-12 21:00:37.752689
-2	MM-4	Mobile Money Account of Test User 2	LIABILITY	USER	4	BWP	2026-02-12 21:00:37.752689
-\.
 
 
 --
 -- Data for Name: ledger_entries; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.ledger_entries (id, debit_account, credit_account, amount, reference_type, reference_id, narration, created_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: mno_ledger; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.mno_ledger (id, reference, debit_account, credit_account, amount, currency, created_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: mno_trust_accounts; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.mno_trust_accounts (id, bank_name, account_number, currency, balance, last_reconciled_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: mobile_money_account_ledgers; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.mobile_money_account_ledgers (user_id, ledger_account_id) FROM stdin;
-3	1
-4	2
-\.
 
 
 --
 -- Data for Name: mobile_money_accounts; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.mobile_money_accounts (id, user_id, balance, credit_balance, last_updated) FROM stdin;
-1	3	1000.00	1000.00	2026-02-12 21:01:41.943679
-2	4	1000.00	1000.00	2026-02-12 21:01:41.943679
-\.
 
 
 --
 -- Data for Name: mobile_money_transactions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.mobile_money_transactions (id, user_id, type, amount, fee, reference, recipient_phone, network, status, wallet_type, created_at, completed_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: mobile_money_transfers; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.mobile_money_transfers (id, user_id, recipient_phone, amount, fee, network, status, reference, created_at, completed_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: sessions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.sessions (id, user_id, token, expires_at, last_activity) FROM stdin;
-12	3	971582dac07a751e487433be2626f7859e0f607fe1aef7a5cf706819c5fd8dd3	2026-03-09 18:06:40	2026-03-02 18:06:40
-\.
 
 
 --
 -- Data for Name: settings; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.settings (key, value) FROM stdin;
-\.
 
 
 --
 -- Data for Name: settlement_positions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.settlement_positions (id, counterparty, net_amount, cycle_date, status) FROM stdin;
-\.
 
 
 --
 -- Data for Name: settlement_transactions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.settlement_transactions (id, position_id, bank_reference, settled_amount, settled_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: sms; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.sms (id, user_id, target_number, message, cost, created_at, sender_number, direction) FROM stdin;
-7	3	+26770000000	You received P100 via eWallet. PIN: 959530	0.00	2025-12-29 16:13:36.007734	+26770000000	in
-8	3	+26770000000	You sent P100 from account CUR00000002 to +26770000000	0.00	2025-12-29 16:13:36.007734	+26770000000	out
-9	3	+26770000000	You received P100 via eWallet. PIN: 907310	0.00	2025-12-29 16:13:36.008427	+26770000000	in
-10	3	+26770000000	You sent P100 from account CUR00000002 to +26770000000	0.00	2025-12-29 16:13:36.008427	+26770000000	out
-13	3	+26770000000	Your SWAP registration OTP is: 316756.	0.00	2025-12-30 12:43:26.89549	SWAP_AUTH	out
-14	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 19	0.00	2025-12-30 17:48:13.6162	SYSTEM	sent
-15	3	+26770000000	Cashout successful. BWP 100.00. Ref: 19	0.00	2025-12-30 17:48:13.621036	SYSTEM	received
-16	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 20	0.00	2025-12-30 17:51:00.335657	SYSTEM	sent
-17	3	+26770000000	Cashout successful. BWP 100.00. Ref: 20	0.00	2025-12-30 17:51:00.339253	SYSTEM	received
-18	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 21	0.00	2025-12-30 17:58:05.858502	SYSTEM	sent
-19	3	+26770000000	Cashout successful. BWP 100.00. Ref: 21	0.00	2025-12-30 17:58:05.86104	SYSTEM	received
-20	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 22	0.00	2025-12-30 18:00:35.528374	SYSTEM	sent
-21	3	+26770000000	Cashout successful. BWP 100.00. Ref: 22	0.00	2025-12-30 18:00:35.530594	SYSTEM	received
-22	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 23	0.00	2025-12-30 20:15:36.507168	SYSTEM	sent
-23	3	+26770000000	Cashout successful. BWP 100.00. Ref: 23	0.00	2025-12-30 20:15:36.510771	SYSTEM	received
-24	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 24	0.00	2025-12-30 20:23:33.299373	SYSTEM	sent
-25	3	+26770000000	Cashout successful. BWP 100.00. Ref: 24	0.00	2025-12-30 20:23:33.30214	SYSTEM	received
-30	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 28	0.00	2026-01-03 02:11:54.352079	SYSTEM	sent
-31	3	+26770000000	Cashout successful. BWP 100.00. Ref: 28	0.00	2026-01-03 02:11:54.37022	SYSTEM	received
-33	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 29	0.00	2026-01-03 02:29:26.557134	SYSTEM	sent
-34	3	+26770000000	Cashout successful. BWP 100.00. Ref: 29	0.00	2026-01-03 02:29:26.562159	SYSTEM	received
-36	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 30	0.00	2026-01-03 09:29:46.770895	SYSTEM	sent
-37	3	+26770000000	Cashout successful. BWP 100.00. Ref: 30	0.00	2026-01-03 09:29:46.780095	SYSTEM	received
-39	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 31	0.00	2026-01-03 09:38:20.941497	SYSTEM	sent
-40	3	+26770000000	Cashout successful. BWP 100.00. Ref: 31	0.00	2026-01-03 09:38:20.944485	SYSTEM	received
-42	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 32	0.00	2026-01-03 09:43:14.309661	SYSTEM	sent
-43	3	+26770000000	Cashout successful. BWP 100.00. Ref: 32	0.00	2026-01-03 09:43:14.313077	SYSTEM	received
-45	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 33	0.00	2026-01-03 09:58:54.296982	SYSTEM	sent
-46	3	+26770000000	Cashout successful. BWP 100.00. Ref: 33	0.00	2026-01-03 09:58:54.299961	SYSTEM	received
-48	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 34	0.00	2026-01-03 10:12:15.01565	SYSTEM	sent
-49	3	+26770000000	Cashout successful. BWP 100.00. Ref: 34	0.00	2026-01-03 10:12:15.01781	SYSTEM	received
-51	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 35	0.00	2026-01-03 10:12:58.105204	SYSTEM	sent
-52	3	+26770000000	Cashout successful. BWP 100.00. Ref: 35	0.00	2026-01-03 10:12:58.111188	SYSTEM	received
-54	3	+26770000000	Your SWAP registration OTP is: 593722.	0.00	2026-01-24 21:03:24.231868	SWAP_AUTH	out
-55	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 36	0.00	2026-01-25 01:46:10.616016	SYSTEM	sent
-56	3	+26770000000	Cashout successful. BWP 100.00. Ref: 36	0.00	2026-01-25 01:46:10.641609	SYSTEM	received
-58	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 37	0.00	2026-01-25 02:42:06.106172	SYSTEM	sent
-59	3	+26770000000	Cashout successful. BWP 100.00. Ref: 37	0.00	2026-01-25 02:42:06.109499	SYSTEM	received
-61	\N	+26770000000	Cashout successful. BWP 100.00. Ref: 38	0.00	2026-01-25 10:50:33.639069	SYSTEM	sent
-62	3	+26770000000	Cashout successful. BWP 100.00. Ref: 38	0.00	2026-01-25 10:50:33.643648	SYSTEM	received
-69	\N	+26770000000	Cashout successful. BWP 87.80. Ref: 44	0.00	2026-02-09 09:27:04.219397	SYSTEM	sent
-70	3	+26770000000	Cashout successful. BWP 87.80. Ref: 44	0.00	2026-02-09 09:27:04.228738	SYSTEM	received
-79	\N	26770000000	Test without auth	0.00	2026-03-02 18:05:15.564278	SYSTEM	sent
-80	\N	26770000000	Test with internal key - 2026-03-02 17:05:15	0.00	2026-03-02 18:05:15.675778	SYSTEM	sent
-81	\N	26770000000	Test without auth	0.00	2026-03-02 18:06:50.684335	SYSTEM	sent
-82	\N	26770000000	Test with internal key - 2026-03-02 17:06:50	0.00	2026-03-02 18:06:50.74233	SYSTEM	sent
-83	\N	26770000000	Test without auth	0.00	2026-03-02 18:07:25.166055	SYSTEM	sent
-84	\N	26770000000	Test with internal key - 2026-03-02 17:07:25	0.00	2026-03-02 18:07:25.195632	SYSTEM	sent
-85	\N	26770000000	Test without auth	0.00	2026-03-02 18:07:57.471052	SYSTEM	sent
-86	\N	26770000000	Test with internal key - 2026-03-02 17:07:57	0.00	2026-03-02 18:07:57.506106	SYSTEM	sent
-87	\N	26770000000	🔐 VouchMorph Withdrawal\nCode: 840983\nAmount: 1500 BWP\nValid for 24 hours.\nKeep this code secure!	0.00	2026-03-02 18:20:19.917902	SYSTEM	sent
-88	\N	26770000000	🔐 VouchMorph Withdrawal\nCode: 716775\nAmount: 1500 BWP\nValid for 24 hours.\nKeep this code secure!	0.00	2026-03-02 19:30:31.387568	SYSTEM	sent
-\.
 
 
 --
 -- Data for Name: subscriptions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.subscriptions (id, user_id, bundle_id, expiry_date) FROM stdin;
-\.
 
 
 --
 -- Data for Name: suspicious_activity_reports; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.suspicious_activity_reports (id, user_id, aggregated_amount, monitoring_period_days, status, created_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: transactions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.transactions (id, user_id, type, amount, status, created_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: transfer_tokens; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.transfer_tokens (id, token, external_id, payer_phone, payee_phone, amount, currency, expires_at, created_at, consumed, consumed_at, consumed_by) FROM stdin;
-\.
 
 
 --
 -- Data for Name: trust_reconciliation; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.trust_reconciliation (id, bank_reported_balance, emoney_liability, variance, status, checked_at) FROM stdin;
-\.
 
 
 --
 -- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.users (id, name, phone_number, email, password_hash, pin_hash, created_at, pin_failed_attempts, pin_locked_until) FROM stdin;
-3	Test User 1	+26770000000	user1@example.com	password_hash_1	1234	2025-12-12 13:08:01.095656	0	\N
-4	Test User 2	+26770000001	user2@example.com	password_hash_2	1234	2025-12-12 13:08:01.095656	0	\N
-\.
 
 
 --
 -- Data for Name: wallet_accounts; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.wallet_accounts (user_id, ledger_account_id) FROM stdin;
-\.
 
 
 --
 -- Data for Name: wallets; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.wallets (id, user_id, balance, last_updated, saccus_ewallet_balance, credit_balance, ledger_account_id, wallet_type) FROM stdin;
-4	4	0.00	2025-12-12 13:08:01.095656	0.00	0.00	\N	main
-3	3	0.00	2025-12-12 13:08:01.095656	200.00	0.00	\N	main
-\.
 
 
 --
