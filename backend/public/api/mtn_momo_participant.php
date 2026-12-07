@@ -72,6 +72,9 @@ header('Content-Type: application/json');
 
 class MtnMomoParticipant
 {
+    /** The currency of every wallet here: this stand-in is a pula MNO. VouchMorph asks; the MNO states it (P251). */
+    private const WALLET_CURRENCY = 'BWP';
+
     private PDO $db;
     private bool $sandboxMode;
     private ?CertificateManager $certManager = null;
@@ -239,7 +242,7 @@ class MtnMomoParticipant
                 'success' => $active,
                 'verified' => $active,
                 'balance' => (float)$wallet['balance'],
-                'currency' => $payload['currency'] ?? 'BWP',
+                'currency' => self::WALLET_CURRENCY,
                 'message' => !$active ? 'Wallet not active' : ($hasSufficientBalance ? 'Verified' : 'Verified — balance may be insufficient, real check happens at approval'),
                 'data' => [],
             ];
@@ -955,7 +958,7 @@ class MtnMomoParticipant
         $stmt = $this->db->prepare("SELECT msisdn, wallet_type, balance FROM mtn_wallets WHERE msisdn = ?");
         $stmt->execute([$msisdn]);
         $wallet = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $wallet ? ['success' => true, 'data' => $wallet] : ['success' => false, 'message' => 'Wallet not found'];
+        return $wallet ? ['success' => true, 'currency' => self::WALLET_CURRENCY, 'data' => $wallet + ['currency' => self::WALLET_CURRENCY]] : ['success' => false, 'message' => 'Wallet not found'];
     }
 
     public function checkStatus(string $reference): array
