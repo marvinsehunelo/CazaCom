@@ -1,0 +1,4 @@
+# Secrets: never commit these (P251). Values belong in Railway variables only.
+.env
+.env.*
+!.env.example

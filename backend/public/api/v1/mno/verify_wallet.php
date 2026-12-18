@@ -131,7 +131,7 @@ $input = json_decode(file_get_contents("php://input"), true);
 if (!$input) {
     $input = $_POST;
 }
-error_log("Input data: " . json_encode($input));
+error_log("Input data: " . json_encode(array_keys((array)($input ?? [])))); // field names only: never a PIN, a key or an account number (P251)
 
 $phone = $input['phone'] ??
          $input['wallet_phone'] ??

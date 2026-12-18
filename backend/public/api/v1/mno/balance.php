@@ -119,7 +119,7 @@ $input = json_decode(file_get_contents("php://input"), true);
 if (!$input) {
     $input = $_POST;
 }
-error_log("Input data: " . json_encode($input));
+error_log("Input data: " . json_encode(array_keys((array)($input ?? [])))); // field names only: never a PIN, a key or an account number (P251)
 
 // NOTE: 'source_identifier' is included here because that's the actual
 // field name GenericBankClient sends for get_balance calls (confirmed

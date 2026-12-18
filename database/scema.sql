@@ -632,7 +632,7 @@ CREATE TABLE IF NOT EXISTS financial_holds (
     committed_at TIMESTAMP
 );
 
-REATE TABLE IF NOT EXISTS cashout_tokens (
+CREATE TABLE IF NOT EXISTS cashout_tokens (
     id BIGSERIAL PRIMARY KEY,
     token_reference VARCHAR(100) UNIQUE NOT NULL,
     beneficiary_phone VARCHAR(20) NOT NULL,
