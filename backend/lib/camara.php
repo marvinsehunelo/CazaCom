@@ -44,6 +44,24 @@ final class CamaraStandIn
     /** Where the phone may be sent back: VouchMorph's own sites. More with CAZACOM_NV_REDIRECT_HOSTS (comma separated). */
     public const REDIRECT_HOSTS = ['vouchmorphdeveloper.com', 'www.vouchmorphdeveloper.com', 'vouchmorphn-sandbox.up.railway.app'];
 
+    /**
+     * P312: these checks are the sandbox's. Their test numbers (99 swapped, 00 on another number, 98
+     * not ours) are made up, so CazaCom's production answers 404, as if they were not there, and a
+     * real network's own checks take their place there. On only where the sandbox says it is one:
+     * APP_ENV=sandbox, or Railway's environment named sandbox.
+     */
+    public static function sandboxOnly(): void
+    {
+        $app = strtolower(trim((string)getenv('APP_ENV')));
+        $railway = strtolower(trim((string)getenv('RAILWAY_ENVIRONMENT_NAME')));
+        if ($app !== 'sandbox' && $railway !== 'sandbox') {
+            http_response_code(404);
+            header('Content-Type: application/json; charset=utf-8');
+            echo '{"status":404,"code":"NOT_FOUND","message":"Not found"}';
+            exit;
+        }
+    }
+
     /** +267XXXXXXXX from "+267 71 234 567", "tel:+26771234567", "71234567"; null when it is not one. */
     public static function msisdn(?string $value): ?string
     {
@@ -322,3 +340,6 @@ final class CamaraStandIn
         return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
     }
 }
+
+// P312: every endpoint that loads this answers in the sandbox only.
+CamaraStandIn::sandboxOnly();
