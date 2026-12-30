@@ -9,6 +9,15 @@ declare(strict_types=1);
  *   POST /camara/oauth/token.php                     the code -> an access token
  *   POST /camara/number-verification/v0/verify.php   {phoneNumber} -> {devicePhoneNumberVerified}
  *
+ * P312, the same as CAMARA v1 and as Orange's Network APIs answer them (no ".php", a Bearer token):
+ *   POST /camara/oauth/token                          client_credentials (scope sim-swap:check sim-swap:retrieve-date)
+ *                                                     or authorization_code -> {access_token, token_type, expires_in, scope}
+ *   POST /camara/sim-swap/v1/check                    {phoneNumber, maxAge 1-2400 hours, default 240} -> {swapped}
+ *   POST /camara/sim-swap/v1/retrieve-date            {phoneNumber} -> {latestSimChange}
+ *   POST /camara/number-verification/v1/verify        {phoneNumber} or {hashedPhoneNumber} -> {devicePhoneNumberVerified}
+ *   GET  /camara/number-verification/v1/device-phone-number -> {devicePhoneNumber}
+ * MTN's own shape (MADAPI) is in lib/mtn.php.
+ *
  * A real network sees which SIM card asks over mobile data. This stand-in cannot, so it takes the
  * phone's number from login_hint (tel:+267...). Its test numbers:
  *
@@ -24,6 +33,13 @@ final class CamaraStandIn
 {
     public const CODE_SECONDS = 120;
     public const TOKEN_SECONDS = 300;
+    /** P312: a back-end (2-legged) token lasts an hour, as Orange's. */
+    public const CLIENT_TOKEN_SECONDS = 3600;
+    /** P312: what a back-end token may be asked for (client credentials), and the sign-in's (authorization code). */
+    public const CLIENT_SCOPES = ['sim-swap', 'sim-swap:check', 'sim-swap:retrieve-date'];
+    public const DEVICE_SCOPES = ['number-verification', 'number-verification:verify', 'number-verification:device-phone-number:read', ...self::CLIENT_SCOPES];
+    /** P312: the test SIM cards' activation date, given when a SIM card was never changed. */
+    public const LONG_AGO = '2025-01-15T08:00:00.000Z';
     public const CLIENT_ID = 'vouchmorph';
     /** Where the phone may be sent back: VouchMorph's own sites. More with CAZACOM_NV_REDIRECT_HOSTS (comma separated). */
     public const REDIRECT_HOSTS = ['vouchmorphdeveloper.com', 'www.vouchmorphdeveloper.com', 'vouchmorphn-sandbox.up.railway.app'];
@@ -139,6 +155,126 @@ final class CamaraStandIn
             return null;
         }
         return $claims;
+    }
+
+    /**
+     * P312: the scopes asked for that this stand-in grants, as a space-separated string; '' when none.
+     * openid and the data-privacy purpose (dpv:...) are kept as asked.
+     */
+    public static function grant(string $asked, array $allowed): string
+    {
+        $out = [];
+        foreach (preg_split('/\s+/', trim($asked)) ?: [] as $scope) {
+            if ($scope === 'openid' || str_starts_with($scope, 'dpv:') || in_array($scope, $allowed, true)) {
+                $out[] = $scope;
+            }
+        }
+        return array_filter($out, static fn (string $s): bool => in_array($s, $allowed, true)) === [] ? '' : implode(' ', array_unique($out));
+    }
+
+    /** P312: whether a token's scope covers $scope (the whole family, e.g. "sim-swap", covers its parts). */
+    public static function covers(array $token, string $scope): bool
+    {
+        $have = preg_split('/\s+/', (string)($token['scope'] ?? '')) ?: [];
+        return in_array($scope, $have, true) || in_array(strstr($scope, ':', true) ?: $scope, $have, true);
+    }
+
+    /**
+     * P312: who may ask a SIM swap question: a bearer token with the operation's scope (CAMARA v1, as
+     * Orange), else CazaCom's key in X-API-Key (v0, kept for VouchMorph's old calls). The token's
+     * claims, or null for a key.
+     */
+    public static function simSwapCaller(string $scope): ?array
+    {
+        $bearer = self::bearer();
+        if ($bearer !== null) {
+            $token = self::open($bearer, 'access');
+            if ($token === null) {
+                self::fail(401, 'UNAUTHENTICATED', 'the access token is missing, wrong or expired');
+            }
+            if (!self::covers($token, $scope)) {
+                self::fail(403, 'PERMISSION_DENIED', 'the access token does not have the scope ' . $scope);
+            }
+            return $token;
+        }
+        if (!self::keyAllowed(self::headerKey())) {
+            self::fail(401, 'UNAUTHENTICATED', 'send a Bearer token, or CazaCom\'s key in X-API-Key');
+        }
+        return null;
+    }
+
+    /**
+     * P312: the number a SIM swap question is about. A token from the phone's own sign-in (3-legged)
+     * already names it, so phoneNumber must not be sent too; a back-end token (2-legged) or a key
+     * names none, so phoneNumber is needed (CAMARA Commonalities: 422 UNNECESSARY_IDENTIFIER and
+     * MISSING_IDENTIFIER). A number not on CazaCom is 404 IDENTIFIER_NOT_FOUND.
+     */
+    public static function subject(array $body, ?array $token): string
+    {
+        $device = is_string($token['d'] ?? null) ? $token['d'] : null;
+        $sent = array_key_exists('phoneNumber', $body);
+        if ($device !== null && $sent) {
+            self::fail(422, 'UNNECESSARY_IDENTIFIER', 'the phone is already identified by the access token');
+        }
+        if ($device === null && !$sent) {
+            self::fail(422, 'MISSING_IDENTIFIER', 'the phone cannot be identified from the access token, so send phoneNumber');
+        }
+        $msisdn = $device ?? self::phoneOf($body);
+        if (!self::known($msisdn)) {
+            self::fail(404, 'IDENTIFIER_NOT_FOUND', 'this number is not on CazaCom');
+        }
+        return $msisdn;
+    }
+
+    /** P312: the E.164 number in a body's phoneNumber (with its "+"), or a 400. */
+    public static function phoneOf(array $body): string
+    {
+        $raw = is_string($body['phoneNumber'] ?? null) ? $body['phoneNumber'] : '';
+        $msisdn = self::msisdn($raw);
+        if ($msisdn === null || !str_starts_with($raw, '+')) {
+            self::fail(400, 'INVALID_ARGUMENT', 'phoneNumber must be E.164, e.g. +26770000012');
+        }
+        return $msisdn;
+    }
+
+    /** P312: whether the number is on CazaCom: the test numbers ending 98 are not. */
+    public static function known(string $msisdn): bool
+    {
+        return !str_ends_with($msisdn, '98');
+    }
+
+    /**
+     * P312: when this number's SIM card last changed (RFC 3339, UTC): the test numbers ending 99 two
+     * days ago; any other, never, so the SIM's activation date is given, as CAMARA asks.
+     */
+    public static function latestSimChange(string $msisdn): string
+    {
+        return self::swapped($msisdn) ? gmdate('Y-m-d\TH:i:s.000\Z', time() - 2 * 86400) : self::LONG_AGO;
+    }
+
+    /** P312: whether the SIM card changed in the last $hours hours. */
+    public static function swappedWithin(string $msisdn, int $hours): bool
+    {
+        return self::swapped($msisdn) && strtotime(self::latestSimChange($msisdn)) >= time() - $hours * 3600;
+    }
+
+    /** P312: maxAge in hours, 1 to 2400, 240 when not sent; else a 400. */
+    public static function maxAge(array $body): int
+    {
+        $maxAge = $body['maxAge'] ?? 240;
+        if (!is_int($maxAge) || $maxAge < 1 || $maxAge > 2400) {
+            self::fail(400, 'OUT_OF_RANGE', 'maxAge is 1 to 2400 hours');
+        }
+        return $maxAge;
+    }
+
+    /** P312: a POST, else 405. */
+    public static function post(): void
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            header('Allow: POST');
+            self::fail(405, 'METHOD_NOT_ALLOWED', 'use POST');
+        }
     }
 
     /** A CAMARA error answer: {status, code, message}. */

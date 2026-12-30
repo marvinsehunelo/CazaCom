@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * GET /camara/oauth/authorize.php (VouchMorph P285): the phone's sign-in for CAMARA Number
+ * GET /camara/oauth/authorize(.php) (VouchMorph P285): the phone's sign-in for CAMARA Number
  * Verification. A real network sees the SIM card over mobile data and sends the phone straight
  * back; this stand-in takes the number from login_hint (tel:+267...). Without one it answers as a
  * network does on Wi-Fi: access_denied.
@@ -24,14 +24,16 @@ $state = substr($q('state'), 0, 512);
 if ($q('response_type') !== 'code' || !CamaraStandIn::clientIdAllowed($q('client_id'))) {
     $back(['error' => 'unauthorized_client', 'state' => $state]);
 }
-if (!str_contains($q('scope'), 'number-verification')) {
+// P312: the scopes asked for that the phone may give (Number Verification's, or SIM Swap's for a 3-legged check).
+$scope = CamaraStandIn::grant($q('scope'), CamaraStandIn::DEVICE_SCOPES);
+if ($scope === '') {
     $back(['error' => 'invalid_scope', 'state' => $state]);
 }
 $phone = CamaraStandIn::msisdn($q('login_hint'));
 if ($phone === null) {
     $back(['error' => 'access_denied', 'error_description' => 'the network could not see the phone (not on mobile data)', 'state' => $state]);
 }
-$code = CamaraStandIn::sign(['t' => 'code', 'c' => $q('client_id'), 'r' => $redirect, 'd' => CamaraStandIn::deviceNumber($phone),
+$code = CamaraStandIn::sign(['t' => 'code', 'c' => $q('client_id'), 'r' => $redirect, 'd' => CamaraStandIn::deviceNumber($phone), 's' => $scope,
     'exp' => time() + CamaraStandIn::CODE_SECONDS, 'n' => bin2hex(random_bytes(8))]);
 if ($code === null) {
     $back(['error' => 'temporarily_unavailable', 'state' => $state]);
